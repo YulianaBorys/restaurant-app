@@ -1,0 +1,23 @@
+import {NavLink} from 'react-router-dom'
+
+export default function MainNav({links}) {
+    return (
+        <nav aria-label="Основна навігація" className="main-nav">
+            <ul className="nav-list">
+                {links.map((link)=> (
+                    <li key={link.to}>
+                        <NavLink 
+                            to={link.to}
+                            end={link.end}
+                            className={({isActive})=>
+                            isActive? 'nav-link active': 'nav-link'
+                        }
+                        >
+                            {link.label}
+                        </NavLink>
+                    </li>       
+                ))}
+            </ul>
+        </nav>
+    );
+}
