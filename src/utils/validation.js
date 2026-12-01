@@ -25,13 +25,6 @@ export default function validateOrderForm(form){
         errorValidation.clientAddress="Адреса занадто коротка (мінімум 5 символів)";
     }
 
-    if (form.quantity !== undefined && form.quantity !== null && form.quantity !== "") {
-        const quantity=Number(form.quantity);
-        if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
-            errorValidation.quantity="Мінімальна кількість порцій 1, максимальна - 10";
-        }
-    }
-
     if(form.comment && form.comment.length>200){
         errorValidation.comment="Задовгий коментар, максимальна довжина 200 символів"
     }

@@ -21,13 +21,13 @@ export default function App() {
             <Route element={<AppLayout/>}>
             <Route path="/" element={<MainPage />} />
 
-            <Route path="/menu" element={<MenuPage dish={MENU_ITEMS}/>}/>
+            <Route path="/menu" element={<MenuPage dishes={MENU_ITEMS}/>}/>
             <Route path="/menu/:dishId" element={<DishDetailsPage dishes={MENU_ITEMS}/>}/>
 
             <Route path="/order" element={<OrdersLayout/>}>
               <Route index element={<OrdersPage dishes={MENU_ITEMS}/>}/>
               <Route path="new" element={<OrderCreatePage dishes={MENU_ITEMS}/>}/>
-              <Route path=":orderId/edit" element={<OrderEditPage/>}/>
+              <Route path=":orderId/edit" element={<OrderEditPage dishes={MENU_ITEMS}/>}/>
             </Route>
             <Route path="*" element={<NotFoundPage/>}/>
             </Route>

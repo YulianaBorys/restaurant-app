@@ -13,12 +13,16 @@ export default function OrderEditPage({ dishes = MENU_ITEMS }) {
   const { orderId } = useParams();
   const navigate = useNavigate();
   const { orders, isLoading, updateOrder } = useOrders();
-  const { cart, clearSelection } = useDishSelection();
+  
+  const {
+    cart,
+    editDraft,
+    setEditDraft,
+    clearEditSelection
+} = useDishSelection();
 
   const order = orders.find((entry) => entry.id === orderId);
 
-  // Локальні зміни кількості або видалення страв користувачем під час редагування
-  // Формат: { [dishId]: quantity } (якщо 0 — страва прибрана)
   const [editedQuantities, setEditedQuantities] = useState({});
 
   if (isLoading) {
@@ -34,9 +38,10 @@ export default function OrderEditPage({ dishes = MENU_ITEMS }) {
     );
   }
 
-  // 1. Базові страви, які вже були у цьому замовленні
   const baseItems =
-    Array.isArray(order.items) && order.items.length > 0
+    editDraft?.orderId === order.id
+        ? editDraft.items
+        : Array.isArray(order.items) && order.items.length > 0
       ? order.items
       : (() => {
           const singleDish = dishes.find((d) => String(d.id) === String(order.dishId));
@@ -45,13 +50,15 @@ export default function OrderEditPage({ dishes = MENU_ITEMS }) {
             : [];
         })();
 
-  // 2. Об'єднуємо базові страви замовлення + щойно обрані з меню (cart)
   const mergedMap = new Map();
   baseItems.forEach((item) => {
     mergedMap.set(item.dishId, { ...item });
   });
 
-  cart.forEach((cartEntry) => {
+  const additionalItems =
+    editDraft?.orderId === order.id ? cart : [];
+
+    additionalItems.forEach((cartEntry) => {
     const dishInfo = dishes.find((d) => String(d.id) === String(cartEntry.dishId));
     if (!dishInfo) return;
 
@@ -71,7 +78,6 @@ export default function OrderEditPage({ dishes = MENU_ITEMS }) {
     }
   });
 
-  // 3. Застосовуємо локальні натискання + / − на цій сторінці
   const orderItems = Array.from(mergedMap.values())
     .map((item) => {
       if (Object.prototype.hasOwnProperty.call(editedQuantities, item.dishId)) {
@@ -99,17 +105,22 @@ export default function OrderEditPage({ dishes = MENU_ITEMS }) {
   );
 
   async function handleSubmitSuccess(formData) {
+    if (orderItems.length === 0) {
+        throw new Error("Додайте хоча б одну страву до замовлення");
+    }
+
     await updateOrder(order.id, {
       ...formData,
       items: orderItems,
       totalPrice,
-      dishId: orderItems[0]?.dishId ?? order.dishId,
-      quantity: totalQuantity || formData.quantity,
+      dishId: orderItems[0].dishId,
+      quantity: totalQuantity,
     });
 
-    if (cart.length > 0) {
-      clearSelection();
-    }
+    if (editDraft?.orderId === order.id) {
+      clearEditSelection();
+      setEditDraft(null);
+  }
 
     navigate('/order', {
       replace: true,
@@ -118,9 +129,11 @@ export default function OrderEditPage({ dishes = MENU_ITEMS }) {
   }
 
   function handleCancel() {
-    if (cart.length > 0) {
-      clearSelection();
+    if (editDraft?.orderId === order.id) {
+        clearEditSelection();
+        setEditDraft(null);
     }
+
     navigate('/order');
   }
 
@@ -177,6 +190,14 @@ export default function OrderEditPage({ dishes = MENU_ITEMS }) {
           <Link
             to={`/menu?editOrderId=${order.id}`}
             className="app-button app-button-secondary"
+            onClick={() => {
+              setEditDraft({
+                  orderId: order.id,
+                  items: orderItems
+              });
+
+              clearEditSelection();
+            }}
           >
             + Обрати ще страви з меню
           </Link>

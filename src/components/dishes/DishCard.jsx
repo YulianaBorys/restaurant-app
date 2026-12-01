@@ -3,7 +3,8 @@ import {useState} from "react";
 import AppButton from "../ui/AppButton";
 import {Link} from 'react-router-dom';
 
-export default function DishCard({ dish, selected, onSelect }) {
+export default function DishCard({ dish, quantity=0, onSelect, onUpdateQuantity}) {
+    const selected = quantity > 0
     const [detailsOpen, setDetailsOpen]=useState(false)
     const descriptionId=`dish-description-${dish.id}`
 
@@ -19,7 +20,9 @@ export default function DishCard({ dish, selected, onSelect }) {
                 {dish.deliveryAvailable === false ? (
                     <p className="delivery-note">Лише у закладі, без доставки</p>
                 ) : (
-                    <p className="availability"><AvailabilityBadge available={dish.available} /></p>
+                    <p className="availability">
+                        <AvailabilityBadge available={dish.available} />
+                    </p>
                 )}
 
                     <AppButton 
@@ -38,13 +41,34 @@ export default function DishCard({ dish, selected, onSelect }) {
                         Алергени: {(dish.allergens ?? []).join(", ") || "Немає"}
                     </p>
 
-                    {onSelect && dish.deliveryAvailable !== false && (
-                        <AppButton className="dish-select-button" variant={selected? "secondary": "primary"}
-                        onClick={() => onSelect(dish.id)} >
-                        
-                    {selected? "Ця страва вибрана": "Обрати страву"}
-                </AppButton>
-                )}
+                    {onSelect && dish.available && (
+                        quantity === 0 ? (
+                            <AppButton
+                                className="dish-select-button"
+                                onClick={() => onSelect(dish.id)}
+                            >
+                                Обрати страву
+                            </AppButton>
+                        ) : (
+                            <div className="quantity-controls">
+                                <AppButton
+                                    variant="secondary"
+                                    onClick={() => onUpdateQuantity(dish.id, -1)}
+                                >
+                                    −
+                                </AppButton>
+
+                                <span className="quantity">{quantity}</span>
+
+                                <AppButton
+                                    variant="secondary"
+                                    onClick={() => onUpdateQuantity(dish.id, 1)}
+                                >
+                                    +
+                                </AppButton>
+                            </div>
+                        )
+                    )}
                 </div>
                 <img src={dish.image} alt={dish.name} className="dish-card-image" />
         </article>

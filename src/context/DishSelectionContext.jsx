@@ -1,36 +1,85 @@
-import {useState} from "react";
-import {MENU_ITEMS} from "../data/restaurantData";
+import { useState } from "react";
+import { useLocation } from "react-router-dom";
+import { MENU_ITEMS } from "../data/restaurantData";
 import DishSelectionContext from "./dishSelectionContext";
 
-export function DishSelectionProvider({children}) {
-    const [cart, setCart] = useState([]);
+export function DishSelectionProvider({ children }) {
+    const [newCart, setNewCart] = useState([]);
+    const [editCart, setEditCart] = useState([]);
+    const [editDraft, setEditDraft] = useState(null);
+
+    const { pathname } = useLocation();
+
+    const isSelectingForEdit = Boolean(
+        editDraft &&
+        (pathname === "/menu" || pathname.startsWith("/menu/"))
+    );
+
+    const isEditing = Boolean(
+        editDraft &&
+        (
+            isSelectingForEdit ||
+            pathname === `/order/${editDraft.orderId}/edit`
+        )
+    );
+
+    const cart = isEditing ? editCart : newCart;
+    const setCart = isEditing ? setEditCart : setNewCart;
 
     function toggleDish(id) {
-        if (!MENU_ITEMS.some((item) => item.id === id)) {
+        if (!MENU_ITEMS.some((item) => item.id === id && item.available)) {
             return;
         }
+
         setCart((prev) => {
             const exists = prev.some((entry) => entry.dishId === id);
+
             if (exists) {
                 return prev.filter((entry) => entry.dishId !== id);
-            } 
+            }
+
             return [...prev, { dishId: id, quantity: 1 }];
         });
     }
 
     function updateQuantity(id, qua) {
-        setCart((prev) => prev.map((entry) =>  entry.dishId === id ? { ...entry, quantity: entry.quantity+qua } : entry ).filter((entry) => entry.quantity > 0));
+        setCart((prev) =>
+            prev.map((entry) =>
+                entry.dishId === id
+                    ? { ...entry, quantity: entry.quantity + qua }
+                    : entry
+            ).filter((entry) => entry.quantity > 0)
+        );
     }
 
     function clearSelection() {
         setCart([]);
     }
 
-    const isSelected = (id) => cart.some((entry) => entry.dishId === id);
-    const totalCount = cart.reduce((total, entry) => total + entry.quantity, 0);
+    function clearEditSelection() {
+        setEditCart([]);
+    }
+
+    const isSelected = (id) =>
+        cart.some((entry) => entry.dishId === id);
+
+    const totalCount = cart.reduce(
+        (total, entry) => total + entry.quantity, 0
+    );
 
     return (
-        <DishSelectionContext.Provider value={{ cart, toggleDish, updateQuantity, clearSelection, isSelected, totalCount }}>
+        <DishSelectionContext.Provider value={{
+            cart,
+            toggleDish,
+            updateQuantity,
+            clearSelection,
+            isSelected,
+            totalCount,
+            editDraft,
+            setEditDraft,
+            clearEditSelection,
+            isSelectingForEdit
+        }}>
             {children}
         </DishSelectionContext.Provider>
     );

@@ -5,7 +5,7 @@ let mockOrders = [...initialOrders];
 const MOCK_CONFIG = {
     delayMs: 800,
     shouldFail: false,
-    failureRate: 0.15,
+    failureRate: 0,
 };
 
 const simulateNetwork = (action) => {
@@ -45,7 +45,8 @@ export const mockOrderService = {
         return simulateNetwork(() => {
             const newOrder = {
                 ...data,
-                id: `ord-${Date.now().toString().slice(-4)}`,
+                id: `ord-${crypto.randomUUID()}`,
+                createdAt: new Date().toISOString(),
             };
             mockOrders = [newOrder, ...mockOrders];
             return { ...newOrder };

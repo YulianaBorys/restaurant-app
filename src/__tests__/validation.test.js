@@ -36,14 +36,14 @@ describe('validateOrderForm (предметні правила замовлен�
     expect(errors.clientPhone).toBe('Некоректний номер телефону');
   });
 
-  it('перевіряє діапазон кількості порцій (1–10) та довжину коментаря (до 200)', () => {
+  it('перевіряє довжину коментаря (до 200 символів)', () => {
     const errors = validateOrderForm({
-      ...validForm,
-      quantity: 15,
-      comment: 'а'.repeat(201),
+        ...validForm,
+        comment: 'а'.repeat(201),
     });
 
-    expect(errors.quantity).toBe('Мінімальна кількість порцій 1, максимальна - 10');
-    expect(errors.comment).toBe('Задовгий коментар, максимальна довжина 200 символів');
+    expect(errors.comment).toBe(
+        'Задовгий коментар, максимальна довжина 200 символів'
+    );
   });
 });

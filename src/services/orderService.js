@@ -1,11 +1,21 @@
 /**
+ * @typedef {Object} OrderItem
+ * @property {number} dishId
+ * @property {string} name
+ * @property {number} price
+ * @property {number} quantity
+ */
+
+/**
  * @typedef {Object} Order
  * @property {string} id
- * @property {string} dishId
+ * @property {number} dishId
+ * @property {OrderItem[]} items
  * @property {string} clientName
  * @property {string} clientPhone
- * @property {string} address
+ * @property {string} clientAddress
  * @property {number} quantity
+ * @property {number} totalPrice
  * @property {boolean} needsCutlery
  * @property {string} [comment]
  * @property {string} createdAt
@@ -27,7 +37,7 @@ export const orderServiceContract = {
      */
     async getById(id) {
         void id;
-        throw new Error('getId() не реалізовано');
+        throw new Error('getById() не реалізовано');
     },
 
     /**

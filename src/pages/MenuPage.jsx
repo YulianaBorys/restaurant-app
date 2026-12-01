@@ -6,6 +6,7 @@ import useDishFilters from "../components/dishes/useDishFilters";
 import MenuSummary from "../components/dishes/MenuSummary";
 import EmptyState from '../components/ui/EmptyState'
 import AppButton from '../components/ui/AppButton'
+import { Link } from 'react-router-dom';
 
 import useDishSelection from '../hooks/useDishSelection';
 import {MENU_ITEMS} from '../data/restaurantData';
@@ -17,11 +18,19 @@ const SECTIONS = [
   {id: 'hookah', label: 'Кальян'},
 ];
 
-export default function MenuPage() {
+export default function MenuPage({dishes=MENU_ITEMS}) {
   const [scrollNavVisible, setScrollNavVisible] = useState(false);
   const [activeCategoryId, setActiveCategoryId] = useState('');
 
-  const { selectedId, selectDish } = useDishSelection();
+  const {
+    cart,
+    toggleDish,
+    updateQuantity,
+    totalCount,
+    editDraft
+  } = useDishSelection();
+
+  const editOrderId = editDraft?.orderId ?? null;
 
   const {
     section,
@@ -36,9 +45,9 @@ export default function MenuPage() {
     toggleAllergen,
     resetFilters,
     visibleItems,
-  } = useDishFilters(MENU_ITEMS);
+  } = useDishFilters(dishes);
 
-  const sectionItems = MENU_ITEMS.filter((item) => item.section === section);
+  const sectionItems = dishes.filter((item) => item.section === section);
   const sectionAllergens = [...new Set(
     sectionItems.flatMap((item) => item.allergens ?? [])
   )].sort((first, second) => first.localeCompare(second, 'uk'));
@@ -100,6 +109,18 @@ export default function MenuPage() {
   return (
     <div className="menu-page">
       <PageHeading title="Меню" />
+      {(editOrderId || totalCount > 0) && (
+        <Link
+            to={editOrderId
+                ? `/order/${editOrderId}/edit`
+                : '/order/new'}
+            className="app-button app-button-primary"
+        >
+            {editOrderId
+                ? 'Повернутися до редагування замовлення'
+                : `Перейти до замовлення (${totalCount})`}
+        </Link>
+      )}
       <nav
         className={`menu-scroll-nav${scrollNavVisible ? ' is-visible' : ''}`}
         aria-label="Швидка навігація меню"
@@ -199,8 +220,9 @@ export default function MenuPage() {
                 <h2>{category}</h2>
                 <MenuList
                   items={visibleItems.filter((item) => item.category === category)}
-                  selectedId={selectedId}
-                  onSelect={selectDish}
+                  cart={cart}
+                  onSelect={toggleDish}
+                  onUpdateQuantity={updateQuantity}
                 />
               </section>
             ))}

@@ -8,7 +8,7 @@ import NotFoundPage from './NotFoundPage'
 export default function DishDetailsPage({dishes}){
     const {dishId}=useParams()
     
-    const {cart, toggleDish, updateQuantity, totalCount}=useDishSelection()
+    const {cart, toggleDish, updateQuantity, totalCount, editDraft}=useDishSelection()
     
     const dish=dishes.find((entry)=>String(entry.id) === dishId)
 
@@ -32,17 +32,13 @@ export default function DishDetailsPage({dishes}){
             <p className="dish-details-description">{dish.description}</p>
             <p className="dish-details-allergens">Алергени: {(dish.allergens ?? []).join(", ") || "Немає"}</p>
             <p className="dish-details-price">Ціна: {dish.price}</p>
-            {dish.deliveryAvailable === false ? (
-                <p className="delivery-note">Лише у закладі, без доставки</p>
-            ) : (
-                <p className="delivery-note">
-                    <AvailabilityBadge available={dish.available}/>
-                </p>
-            )}
+            <p className="delivery-note">
+                <AvailabilityBadge available={dish.available} />
+            </p>
             <img src={dish.image} alt={dish.name} className="image"/>
 
             <div className="actions">
-                {dish.deliveryAvailable !== false && (
+                {dish.available && (
                     quantity === 0 ? (
                         <AppButton
                             className="dish-select-button"
@@ -67,14 +63,25 @@ export default function DishDetailsPage({dishes}){
                         </div>
                     )
                 )}
-                {totalCount>0 && (
-                <Link to="/order/new" className="dish-select-button">
-                    Перейти до замовлення
-                </Link>
+                {(totalCount > 0 || editDraft) && (
+                    <Link to={
+                        editDraft
+                            ? `/order/${editDraft.orderId}/edit`
+                            : "/order/new"
+                    }>
+                        {editDraft
+                            ? "Повернутися до редагування замовлення"
+                            : "Перейти до замовлення"}
+                    </Link>
                 )}
 
-                <Link to="/menu" className='dish-select-button'>
-                Повернутись до меню
+                <Link
+                    to={editDraft
+                        ? `/menu?editOrderId=${editDraft.orderId}`
+                        : "/menu"}
+                    className="dish-select-button"
+                >
+                    Повернутись до меню
                 </Link>
             </div>
         </div>
