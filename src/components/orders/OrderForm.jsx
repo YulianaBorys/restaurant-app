@@ -8,6 +8,7 @@ export default function OrderForm({
   initialValues,
   onSubmitSuccess,
   onCancel,
+  onValuesChange,
   submitLabel = "Зберегти",
 }) {
   const [formData, setFormData] = useState(
@@ -28,7 +29,13 @@ export default function OrderForm({
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
     const val = type === "checkbox" ? checked : value;
-    setFormData((prev) => ({ ...prev, [name]: val }));
+    const nextFormData = {
+      ...formData,
+      [name]: val
+    };
+
+    setFormData(nextFormData);
+    onValuesChange?.(nextFormData);
 
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: null }));

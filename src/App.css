@@ -536,7 +536,7 @@ button:focus-visible {
 .dish-card-image {
   display: block;
   max-width: 30%;
-  height: 200px;
+  height: 150px;
   object-fit: cover;
   border-radius: 8px;
   margin-left: auto;
@@ -835,4 +835,21 @@ button:focus-visible {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
+}
+
+.dish-details-page .actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.dish-details-page .actions > a {
+    margin: 0;
+}
+
+.dish-details-page .quantity-controls {
+    display: flex;
+    align-items: center;
+    margin: 0;
 }

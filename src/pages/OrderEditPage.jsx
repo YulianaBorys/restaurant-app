@@ -24,6 +24,7 @@ export default function OrderEditPage({ dishes = MENU_ITEMS }) {
   const order = orders.find((entry) => entry.id === orderId);
 
   const [editedQuantities, setEditedQuantities] = useState({});
+  const [editedFormData, setEditedFormData] = useState(null);
 
   if (isLoading) {
     return <Loader message="Завантаження даних замовлення..." />;
@@ -59,24 +60,24 @@ export default function OrderEditPage({ dishes = MENU_ITEMS }) {
     editDraft?.orderId === order.id ? cart : [];
 
     additionalItems.forEach((cartEntry) => {
-    const dishInfo = dishes.find((d) => String(d.id) === String(cartEntry.dishId));
-    if (!dishInfo) return;
+      const dishInfo = dishes.find((d) => String(d.id) === String(cartEntry.dishId));
+      if (!dishInfo) return;
 
-    if (mergedMap.has(dishInfo.id)) {
-      const existing = mergedMap.get(dishInfo.id);
-      mergedMap.set(dishInfo.id, {
-        ...existing,
-        quantity: existing.quantity + cartEntry.quantity,
-      });
-    } else {
-      mergedMap.set(dishInfo.id, {
-        dishId: dishInfo.id,
-        name: dishInfo.name,
-        price: dishInfo.price,
-        quantity: cartEntry.quantity,
-      });
-    }
-  });
+      if (mergedMap.has(dishInfo.id)) {
+        const existing = mergedMap.get(dishInfo.id);
+        mergedMap.set(dishInfo.id, {
+          ...existing,
+          quantity: existing.quantity + cartEntry.quantity,
+        });
+      } else {
+        mergedMap.set(dishInfo.id, {
+          dishId: dishInfo.id,
+          name: dishInfo.name,
+          price: dishInfo.price,
+          quantity: cartEntry.quantity,
+        });
+      }
+    });
 
   const orderItems = Array.from(mergedMap.values())
     .map((item) => {
@@ -120,7 +121,7 @@ export default function OrderEditPage({ dishes = MENU_ITEMS }) {
     if (editDraft?.orderId === order.id) {
       clearEditSelection();
       setEditDraft(null);
-  }
+    }
 
     navigate('/order', {
       replace: true,
@@ -137,14 +138,17 @@ export default function OrderEditPage({ dishes = MENU_ITEMS }) {
     navigate('/order');
   }
 
-  const initialValues = {
-    clientName: order.clientName ?? '',
-    clientPhone: order.clientPhone ?? '',
-    clientAddress: order.clientAddress ?? '',
-    quantity: totalQuantity || order.quantity || 1,
-    comment: order.comment ?? order.purpose ?? '',
-    needsCutlery: order.needsCutlery ?? order.needsHelp ?? false,
-  };
+  const initialValues = editedFormData ??
+    (editDraft?.orderId === order.id
+        ? editDraft.formData
+        : null) ??
+    {
+        clientName: order.clientName ?? '',
+        clientPhone: order.clientPhone ?? '',
+        clientAddress: order.clientAddress ?? '',
+        comment: order.comment ?? order.purpose ?? '',
+        needsCutlery: order.needsCutlery ?? order.needsHelp ?? false,
+    };
 
   return (
     <div className="order-edit-page">
@@ -190,14 +194,15 @@ export default function OrderEditPage({ dishes = MENU_ITEMS }) {
           <Link
             to={`/menu?editOrderId=${order.id}`}
             className="app-button app-button-secondary"
-            onClick={() => {
-              setEditDraft({
-                  orderId: order.id,
-                  items: orderItems
-              });
+           onClick={() => {
+            setEditDraft({
+                orderId: order.id,
+                items: orderItems,
+                formData: initialValues
+            });
 
-              clearEditSelection();
-            }}
+            clearEditSelection();
+          }}
           >
             + Обрати ще страви з меню
           </Link>
@@ -211,10 +216,11 @@ export default function OrderEditPage({ dishes = MENU_ITEMS }) {
       <OrderForm
         key={`edit-${order.id}`}
         initialValues={initialValues}
+        onValuesChange={setEditedFormData}
         onSubmitSuccess={handleSubmitSuccess}
         onCancel={handleCancel}
         submitLabel="Зберегти зміни"
-      />
+    />
     </div>
   );
 }

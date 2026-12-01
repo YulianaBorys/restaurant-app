@@ -8,7 +8,18 @@ import NotFoundPage from './NotFoundPage'
 export default function DishDetailsPage({dishes}){
     const {dishId}=useParams()
     
-    const {cart, toggleDish, updateQuantity, totalCount, editDraft}=useDishSelection()
+    const {
+        cart,
+        toggleDish,
+        updateQuantity,
+        totalCount,
+        editDraft,
+        isSelectingForEdit
+    } = useDishSelection();
+
+    const editOrderId = isSelectingForEdit
+        ? editDraft.orderId
+        : null;
     
     const dish=dishes.find((entry)=>String(entry.id) === dishId)
 
@@ -43,7 +54,7 @@ export default function DishDetailsPage({dishes}){
                         <AppButton
                             className="dish-select-button"
                             onClick={() => toggleDish(dish.id)}>
-                                Обрати страву
+                                Додати до замовлення
                         </AppButton>
                     ) : (
                         <div className="quantity-controls">
@@ -63,21 +74,21 @@ export default function DishDetailsPage({dishes}){
                         </div>
                     )
                 )}
-                {(totalCount > 0 || editDraft) && (
+                {(totalCount > 0 || editOrderId) && (
                     <Link to={
-                        editDraft
-                            ? `/order/${editDraft.orderId}/edit`
+                        editOrderId
+                            ? `/order/${editOrderId}/edit`
                             : "/order/new"
                     }>
-                        {editDraft
+                        {editOrderId
                             ? "Повернутися до редагування замовлення"
                             : "Перейти до замовлення"}
                     </Link>
                 )}
 
                 <Link
-                    to={editDraft
-                        ? `/menu?editOrderId=${editDraft.orderId}`
+                    to={editOrderId
+                        ? `/menu?editOrderId=${editOrderId}`
                         : "/menu"}
                     className="dish-select-button"
                 >

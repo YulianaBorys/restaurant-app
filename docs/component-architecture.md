@@ -1,172 +1,148 @@
+# Компонентна архітектура TastyBytes 
 
-# Компонентна архітектура «TastyBytes Delivery»
+## 1. Загальна структура
 
-Документ зібрано з матеріалів кількох лабораторних робіт. Кожен розділ нижче
-описує окремий етап розвитку застосунку, тому назви маршрутів і компонентів
-можуть відрізнятися між етапами.
+Застосунок побудований за компонентним принципом. Компоненти поділяються на сторінки, спільні оболонки, елементи навігації, предметні компоненти та універсальні елементи інтерфейсу.
 
-## 1. Архітектурні шари та ієрархія
+OrderProvider розміщений на верхньому рівні застосунку. DishSelectionProvider розміщений усередині AppLayout.
 
-Застосунок поділяється на функціональні шари з чітким розмежуванням відповідальності:
+## 2. Ієрархія компонентів
 
-```text
-App
-└── AppLayout (спільна оболонка, навігація, контексти)
-    ├── SiteHeader -> MainNav
-    ├── [маршрутизовані сторінки / pages]
-    │   ├── MainPage (/)
-    │   ├── MenuPage (/menu)
-    │   │   ├── Section
-    │   │   ├── DishFilters (useDishFilters)
-    │   │   ├── MenuSummary
-    │   │   └── MenuList -> DishCard -> AvailabilityBadge
-    │   ├── DishDetailsPage (/menu/:dishId)
-    │   ├── OrdersLayout (/order)
-    │   │   ├── OrdersPage (/order)
-    │   │   ├── OrderCreatePage (/order/new)
-    │   │   └── OrderEditPage (/order/:orderId/edit)
-    │   └── NotFoundPage (*)
-    └── Footer
-```
+- OrderProvider
+  - BrowserRouter
+    - App
+      - AppLayout
+        - DishSelectionProvider
+          - SiteHeader
+            - MainNav
+          - Outlet
+            - MainPage
+            - MenuPage
+              - PageHeading
+              - DishFilters
+              - MenuSummary
+              - MenuList
+                - DishCard
+                  - AvailabilityBadge
+            - DishDetailsPage
+            - OrdersLayout
+              - Outlet
+                - OrdersPage
+                - OrderCreatePage
+                  - OrderForm
+                    - FormField
+                    - AppButton
+                - OrderEditPage
+                  - OrderForm
+                    - FormField
+                    - AppButton
+            - NotFoundPage
+          - footer
 
-## 2. Керування станом та даними
+Компоненти Loader, EmptyState та ErrorMessage використовуються для відображення відповідних станів інтерфейсу.
 
-| Джерело / механізм | Роль |
-| --- | --- |
-| `src/data/restaurantData.js`, `src/data/orders.js` | Початкові дані: меню (`MENU_ITEMS`), відгуки (`REVIEWS`) і замовлення. |
-| Локальний стан (`useState`) | Зберігає стан інтерфейсу компонентів. Фільтрація та сортування в `useDishFilters` обчислюються без дублювання похідних списків у стані. |
-| Context API | `DishSelectionContext` і `OrderContext` надають сторінкам доступ до вибраної страви та колекції замовлень. |
-| Побічні ефекти (`useEffect`) | Оновлення `document.title` у `PageHeading`, керування навігацією під час прокручування та спостереження за категоріями в `MenuPage`. |
-| Сервісний шар (`src/services/`) | `orderService` делегує операції до `mockOrderService` або `apiOrderService` залежно від налаштувань середовища. |
+## 3. Контракти основних компонентів
 
-## 3. Карта маршрутів
+| Компонент | Основні пропси | Призначення |
+|---|---|---|
+| AppLayout | — | Загальна оболонка застосунку |
+| OrdersLayout | — | Навігація розділу замовлень |
+| SiteHeader | links | Шапка сайту |
+| MainNav | links | Основна навігація |
+| MenuPage | dishes | Каталог позицій меню |
+| DishDetailsPage | dishes | Детальна інформація про страву |
+| MenuList | items, cart, onSelect, onUpdateQuantity, emptyTitle | Відображення списку карток |
+| DishCard | dish, quantity, onSelect, onUpdateQuantity | Відображення та вибір страви |
+| AvailabilityBadge | available | Статус доступності |
+| MenuSummary | count | Кількість відображених позицій |
+| OrderForm | dishName, initialValues, onSubmitSuccess, onCancel, onValuesChange, submitLabel | Керована форма замовлення |
+| PageHeading | title, className, showHeading | Заголовок сторінки та вкладки браузера |
+| EmptyState | title, children | Відображення відсутності даних |
+| Loader | message | Індикатор завантаження |
+| ErrorMessage | message, onRetry | Повідомлення про помилку |
 
-| Шлях | Компонент | Параметри / джерело даних | Призначення |
-| --- | --- | --- | --- |
-| `/` | `MainPage` | `MENU_ITEMS`, `REVIEWS` | Головна сторінка ресторану. |
-| `/menu` | `MenuPage` | `MENU_ITEMS`, `useDishFilters`, query-параметри | Каталог страв, напоїв і кальянів із фільтрами та навігацією за категоріями. |
-| `/menu/:dishId` | `DishDetailsPage` | `:dishId` (`useParams`), `MENU_ITEMS` | Детальний перегляд страви та перехід до замовлення. |
-| `/order` | `OrdersPage` | `OrderContext`, `MENU_ITEMS` | Перегляд, пошук, фільтрація та керування замовленнями в `OrdersLayout`. |
-| `/order/new` | `OrderCreatePage` | `MENU_ITEMS`, `OrderContext` | Створення нового замовлення. |
-| `/order/:orderId/edit` | `OrderEditPage` | `:orderId` (`useParams`), `OrderContext`, `MENU_ITEMS` | Редагування наявного замовлення. |
-| `*` | `NotFoundPage` | — | Обробка невідомих маршрутів і відсутніх сутностей. |
+## 4. Маршрутизація
 
+Маршрути оголошені у файлі src/App.jsx.
 
+| Шлях | Компонент |
+|---|---|
+| `/` | MainPage |
+| `/menu` | MenuPage |
+| `/menu/:dishId` | DishDetailsPage |
+| `/order` | OrdersPage |
+| `/order/new` | OrderCreatePage |
+| `/order/:orderId/edit` | OrderEditPage |
+| `*` | NotFoundPage |
 
+Для навігації використовуються Link, NavLink та useNavigate. Динамічні параметри маршрутів отримуються через useParams.
 
+Параметри пошуку, сортування та фільтрації меню синхронізуються з URL через useSearchParams.
 
+## 5. Керування спільним станом
 
-## Архітектура компонентів проєкту (Lab 1.2)
+### DishSelectionContext
 
-### 1. Дерево ієрархії компонентів (Component Tree)
+Контекст відповідає за вибір страв, зміну кількості порцій і збереження чернеток.
 
-```text
-AppLayout (layout)
-├── SiteHeader (layout)
-│   └── MainNav (navigation)
-├── [маршрутизований вміст / pages]
-│   ├── MenuPage (pages)
-│   │   ├── Section (ui)
-│   │   ├── MenuSummary (dishes)
-│   │   └── MenuList (dishes)
-│   │       ├── DishCard (dishes)
-│   │       │   └── AvailabilityBadge (dishes)
-│   │       └── EmptyState (ui)
-│   │
-│   └── OrderPage (pages)
-│       └── Section (ui)
-│           ├── DishCard (dishes)
-│           │   └── AvailabilityBadge (dishes)
-│           └── OrderFormPreview (orders)
-│               ├── FormField (ui)
-│               └── AppButton (ui)
-│
-└── Footer (layout)
-```
+Основні змінні стану:
 
+- newCart — кошик створення замовлення;
+- editCart — кошик додаткових страв;
+- editDraft — чернетка редагованого замовлення;
+- newFormData — контактні дані нового замовлення.
 
-### 2. Контракти компонентів (Props API)
+Основні операції:
 
-| Компонент | Папка | Вхідні пропси (Props) | Опис та призначення |
-| --- | --- | --- | --- |
-| `Section` | `components/ui` | `id`, `title`, `children` | Універсальний блок секції із заголовком та вкладеним вмістом. |
-| `FormField` | `components/ui` | `id`, `label`, `hint`, `children` | Обгортка для полів введення, що пов'язує мітку з полем і виводить підказку. |
-| `AppButton` | `components/ui` | `type`, `variant`, `disabled`, `children` | Кастомна кнопка з підтримкою стильових варіантів. |
-| `EmptyState` | `components/ui` | `title`, `children` | Відображає повідомлення про відсутні дані або порожній список. |
-| `AvailabilityBadge` | `components/dishes` | `available` (`boolean`) | Відображає статус доступності страви. |
-| `DishCard` | `components/dishes` | `dish` (`object`) | Картка страви з ціною, описом і бейджем доступності. |
-| `MenuList` | `components` | `items` (`array`) | Відображає список страв або повідомлення про порожній список. |
-| `MenuSummary` | `components/dishes` | `total` (`number`) | Показує загальну кількість страв у каталозі. |
-| `OrderFormPreview` | `components/orders` | — | Форма підготовки замовлення з полями імені, телефону, адреси та кількості. |
-| `AppLayout` | `components/layout` | `title`, `links`, `children` | Загальний каркас сайту: шапка, основний вміст і підвал. |
+- toggleDish(id) — додавання або вилучення страви;
+- updateQuantity(id, delta) — зміна кількості порцій;
+- clearSelection() — очищення активного кошика;
+- clearEditSelection() — очищення кошика редагування;
+- isSelected(id) — перевірка наявності страви в кошику.
 
+Параметр editOrderId використовується для визначення режиму редагування під час переходів до каталогу та деталей страви.
 
-## Архітектура компонентів та навігації (Лабораторна робота 2.2)
+### OrderContext
 
-### 1. Карта сторінок та дерево маршрутів (Routes Tree)
+Контекст забезпечує доступ до колекції замовлень, станів завантаження та помилки.
 
-Всі маршрути додатку оголошені в `src/App.jsx` з використанням `react-router-dom`:
+Основні операції:
 
-- `<AppLayout />` (спільна оболонка, що надає `DishSelectionProvider`)
-  - `/` — `HomePage`: Головна сторінка.
-  - `/menu` — `MenuListPage`: Каталог страв із синхронізацією фільтрів у URL (`useSearchParams`).
-  - `/menu/:dishId` — `DishDetailsPage`: Параметризована сторінка деталей конкретної страви (`useParams`).
-  - `/order` — `<OrdersLayout />` (вкладена оболонка з підменю розділу):
-    - `/order` (index) — `OrdersPage`: Список наявних замовлень.
-    - `/order/new` — `OrderCreatePage`: Форма підготовки нової чернетки замовлення.
-    - `/order/:orderId/edit` — `OrderEditPage`: Редагування наявного замовлення.
-  - `*` — `NotFoundPage`: Сторінка обробки невідомих адрес та відсутніх записів (404).
+- fetchOrders();
+- addOrder(data);
+- updateOrder(id, data);
+- deleteOrder(id).
 
-### 2. Специфікація засобів навігації та роботи з URL
+## 6. Модель даних замовлення
 
-| Інструмент | Компоненти / Файли | Призначення |
-| :--- | :--- | :--- |
-| `NavLink` | `MainNav.jsx`, `OrdersLayout.jsx` | Підсвітка активного розділу (`.active`) та атрибут доступності `aria-current="page"`. |
-| `Link` | `SiteHeader.jsx`, `DishCard.jsx`, `NotFoundPage.jsx` | Клієнтські переходи без перезавантаження всієї HTML-сторінки. |
-| `useParams` | `DishDetailsPage.jsx`, `OrderEditPage.jsx` | Зчитування змінних параметрів шляху (`:dishId`, `:orderId`). |
-| `useSearchParams` | `useDishFilters.js`, `OrderCreatePage.jsx` | Синхронізація фільтрів каталогу (`?q=...&available=1`) та передача `?dishId=...` в URL. |
-| `useNavigate` | `DishDetailsPage.jsx`, `OrderCreatePage.jsx` | Програмний перехід після дій користувача (замовлення, скасування). |
+Замовлення містить унікальний ідентифікатор, контактні дані клієнта, масив items, загальну кількість порцій, підсумкову вартість, коментар, ознаку необхідності столових приборів та дату створення.
 
-### 3. Збереження стану між переходами (Context API)
+Кожний елемент масиву items містить:
 
-Для збереження обраної страви під час будь-яких переходів між сторінками, `<Outlet/>` всередині `AppLayout.jsx` обгорнуто в `DishSelectionProvider`. Це дозволяє уникнути скидання стану вибору страви при навігації між `/menu` та `/order`.
+- dishId — ідентифікатор страви;
+- name — назву;
+- price — вартість однієї порції;
+- quantity — кількість порцій.
 
+Загальна вартість розраховується як сума добутків ціни та кількості кожної позиції.
 
-## Оновлена компонентна архітектура (Лабораторна робота 3.1)
+## 7. Сервісний шар
 
-### Карта маршрутів та параметрів URL
+Єдиний контракт orderService дозволяє використовувати mockOrderService або apiOrderService без зміни компонентів інтерфейсу.
 
-| Шлях (Path) | Компонент | Параметри URL / Джерело даних | Призначення |
-| :--- | :--- | :--- | :--- |
-| `/` | `HomePage` | — | Головна сторінка закладу. |
-| `/menu` | `MenuPage` | `?q=`, `?category=`, `?sort=` (`useSearchParams`) | Каталог страв із пошуком, категоріями та сортуванням. |
-| `/menu/:dishId` | `DishDetailsPage` | `:dishId` (`useParams`) | Деталі страви та перехід до замовлення. |
-| `/orders` | `OrdersPage` | `?q=`, `?cutlery=`, `?sort=` (`useSearchParams`) | Список замовлень із можливістю фільтрації. |
-| `/orders/new` | `OrderCreatePage` | `?dishId=` (`useSearchParams`) | Форма підготовки та створення замовлення. |
-| `/orders/:orderId` | `OrderDetailsPage` | `:orderId` (`useParams`) | Перегляд замовлення та видалення з модальним вікном. |
-| `/orders/:orderId/edit` | `OrderEditPage` | `:orderId` (`useParams`) | Форма оновлення даних замовлення. |
-| `*` | `NotFoundPage` | — | Опрацювання невідомих маршрутів (404). |
+Сервіс підтримує асинхронні операції отримання, створення, оновлення та видалення замовлень.
 
+Для захисту від застарілих відповідей під час завантаження використовується AbortController та перевірка актуальності запиту через activeRequestRef.
 
-## Рівень асинхронних даних (Лабораторна робота 3.2)
+## 8. Стани користувацького інтерфейсу
 
-### 1. Сервісні модулі (`src/services/`)
+- Loading — очікування відповіді сервісу.
+- Success — успішне отримання та відображення даних.
+- Empty — відсутність записів.
+- Error — помилка виконання запиту з можливістю повторного завантаження.
 
-- **Експорт:** `orderService` (динамічно вибирається в `src/services/index.js`).
-- **Методи:**
-  - `getAll()` → `Promise<Order[]>`
-  - `getById(id)` → `Promise<Order>`
-  - `create(data)` → `Promise<Order>`
-  - `update(id, data)` → `Promise<Order>`
-  - `delete(id)` → `Promise<{ success: boolean, id: string }>`
+## 9. Валідація та тестування
 
-### 2. Стани UI
-1. **Loading:** відображення `<Loader />` під час асинхронного очікування.
-2. **Success:** рендеринг реальних даних.
-3. **Error:** відображення `<ErrorMessage />` із кнопкою повторного запиту `onRetry`.
-4. **Empty:** `<EmptyState />` при відсутності записів у системі.
-5. **No Matches:** `<EmptyState />` з кнопкою скидання, якщо фільтри не знайшли результатів.
+Функція validateOrderForm перевіряє обов'язкові поля, довжину імені, формат номера телефону, мінімальну довжину адреси та максимальну довжину коментаря.
 
-### 3. Захист від застарілих відповідей (Stale Responses)
-Усередині `useEffect` використовується прапорець `let isCurrent = true`, щоб
-ігнорувати застарілі відповіді під час повторного завантаження даних.
+Автоматизоване тестування охоплює валідацію, роботу форми, асинхронні стани та незалежність кошиків створення і редагування.

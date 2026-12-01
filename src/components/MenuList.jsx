@@ -1,25 +1,35 @@
 import EmptyState from "./ui/EmptyState";
-import DishCard from "../components/dishes/DishCard"
+import DishCard from "../components/dishes/DishCard";
 
-export default function MenuList({ items = [], cart=[], onSelect, onUpdateQuantity, emptyTitle }) {
+export default function MenuList({
+    items = [],
+    cart = [],
+    emptyTitle
+}) {
     if (items.length === 0) {
-        return <EmptyState title={emptyTitle || "Наразі немає доступних страв."} />;
+        return (
+            <EmptyState
+                title={emptyTitle || "Наразі немає доступних страв."}
+            />
+        );
     }
 
     return (
         <div className="menu-list">
             {items.map((item) => {
-                const cartEntry = cart.find((entry) => entry.dishId === item.id);
+                const cartEntry = cart.find(
+                    (entry) => entry.dishId === item.id
+                );
+
                 const quantity = cartEntry ? cartEntry.quantity : 0;
+
                 return (
                     <DishCard
-                    key={item.id}
-                    dish={item}
-                    quantity={quantity}
-                    onSelect={onSelect}
-                    onUpdateQuantity={onUpdateQuantity}
-                />
-            )
+                        key={item.id}
+                        dish={item}
+                        quantity={quantity}
+                    />
+                );
             })}
         </div>
     );

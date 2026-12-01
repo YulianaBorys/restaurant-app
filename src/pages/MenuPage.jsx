@@ -24,13 +24,14 @@ export default function MenuPage({dishes=MENU_ITEMS}) {
 
   const {
     cart,
-    toggleDish,
-    updateQuantity,
     totalCount,
-    editDraft
+    editDraft,
+    isSelectingForEdit
   } = useDishSelection();
 
-  const editOrderId = editDraft?.orderId ?? null;
+  const editOrderId = isSelectingForEdit
+      ? editDraft.orderId
+      : null;
 
   const {
     section,
@@ -221,8 +222,6 @@ export default function MenuPage({dishes=MENU_ITEMS}) {
                 <MenuList
                   items={visibleItems.filter((item) => item.category === category)}
                   cart={cart}
-                  onSelect={toggleDish}
-                  onUpdateQuantity={updateQuantity}
                 />
               </section>
             ))}

@@ -31,11 +31,14 @@ export function OrderProvider({ children }) {
     },[]);
 
     useEffect(() => {
-        fetchOrders();
+        const timeoutId = setTimeout(() => {
+            fetchOrders();
+        }, 0);
 
         return () => {
+            clearTimeout(timeoutId);
             activeRequestRef.current?.abort();
-        }
+        };
     }, [fetchOrders]);
 
     const addOrder = async (newOrderData) => {

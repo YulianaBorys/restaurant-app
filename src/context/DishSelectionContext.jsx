@@ -7,11 +7,15 @@ export function DishSelectionProvider({ children }) {
     const [newCart, setNewCart] = useState([]);
     const [editCart, setEditCart] = useState([]);
     const [editDraft, setEditDraft] = useState(null);
+    const [newFormData, setNewFormData] = useState(null);
 
-    const { pathname } = useLocation();
+    const { pathname, search } = useLocation();
+
+    const editOrderId = new URLSearchParams(search).get("editOrderId");
 
     const isSelectingForEdit = Boolean(
         editDraft &&
+        editOrderId === editDraft.orderId &&
         (pathname === "/menu" || pathname.startsWith("/menu/"))
     );
 
@@ -78,7 +82,9 @@ export function DishSelectionProvider({ children }) {
             editDraft,
             setEditDraft,
             clearEditSelection,
-            isSelectingForEdit
+            isSelectingForEdit,
+            newFormData,
+            setNewFormData,
         }}>
             {children}
         </DishSelectionContext.Provider>

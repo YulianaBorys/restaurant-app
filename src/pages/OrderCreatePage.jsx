@@ -8,7 +8,14 @@ import { useOrders } from '../context/orderContext.js'
 
 export default function OrderCreatePage({ dishes = [] }) {
   const navigate = useNavigate()
-  const { cart, updateQuantity, clearSelection } = useDishSelection()
+  const {
+    cart,
+    updateQuantity,
+    clearSelection,
+    newFormData,
+    setNewFormData
+  } = useDishSelection()
+
   const { addOrder } = useOrders()
 
   const selectedDishes = cart
@@ -61,6 +68,7 @@ export default function OrderCreatePage({ dishes = [] }) {
     })
 
     clearSelection() 
+    setNewFormData(null);
 
     navigate('/order', {
       replace: true,
@@ -69,8 +77,9 @@ export default function OrderCreatePage({ dishes = [] }) {
   }
 
   function handleCancel() {
-    clearSelection()
-    navigate('/menu', { replace: true })
+    clearSelection();
+    setNewFormData(null);
+    navigate('/menu', { replace: true });
   }
 
   return (
@@ -122,13 +131,14 @@ export default function OrderCreatePage({ dishes = [] }) {
 
       <OrderForm
         submitLabel="Підтвердити замовлення"
-        initialValues={{
-          clientName: '',
-          clientPhone: '',
-          clientAddress: '',
-          comment: '',
-          needsCutlery: false,
+        initialValues={newFormData ?? {
+            clientName: '',
+            clientPhone: '',
+            clientAddress: '',
+            comment: '',
+            needsCutlery: false,
         }}
+        onValuesChange={setNewFormData}
         onSubmitSuccess={handleSubmitSuccess}
         onCancel={handleCancel}
       />
