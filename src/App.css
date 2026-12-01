@@ -844,7 +844,8 @@ button:focus-visible {
     flex-wrap: wrap;
 }
 
-.dish-details-page .actions > a {
+.dish-details-page .actions > a,
+.dish-details-page .actions > button {
     margin: 0;
 }
 

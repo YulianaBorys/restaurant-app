@@ -42,7 +42,7 @@ export default function DishDetailsPage({dishes}){
             <p className="dish-details-category">Категорія: {dish.category}</p>
             <p className="dish-details-description">{dish.description}</p>
             <p className="dish-details-allergens">Алергени: {(dish.allergens ?? []).join(", ") || "Немає"}</p>
-            <p className="dish-details-price">Ціна: {dish.price}</p>
+            <p className="dish-details-price">Ціна: {dish.price} грн</p>
             <p className="delivery-note">
                 <AvailabilityBadge available={dish.available} />
             </p>

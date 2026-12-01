@@ -50,9 +50,9 @@ OrderProvider розміщений на верхньому рівні засто
 | SiteHeader | links | Шапка сайту |
 | MainNav | links | Основна навігація |
 | MenuPage | dishes | Каталог позицій меню |
-| DishDetailsPage | dishes | Детальна інформація про страву |
-| MenuList | items, cart, onSelect, onUpdateQuantity, emptyTitle | Відображення списку карток |
-| DishCard | dish, quantity, onSelect, onUpdateQuantity | Відображення та вибір страви |
+| MenuList | items, cart, emptyTitle | Відображення списку карток |
+| DishCard | dish, quantity | Відображення інформації про страву |
+| DishDetailsPage | dishes | Детальна інформація, вибір страви та зміна кількості порцій |
 | AvailabilityBadge | available | Статус доступності |
 | MenuSummary | count | Кількість відображених позицій |
 | OrderForm | dishName, initialValues, onSubmitSuccess, onCancel, onValuesChange, submitLabel | Керована форма замовлення |
